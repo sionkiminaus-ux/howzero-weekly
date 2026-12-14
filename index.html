@@ -58,8 +58,22 @@ td a{color:inherit;text-decoration:none;border-bottom:1px dotted #9aa0a8} td a:h
 #tip{position:fixed;pointer-events:none;background:var(--head);color:#f5f5f2;font-size:12px;padding:7px 10px;border-radius:8px;max-width:280px;line-height:1.5;display:none;z-index:9}
 select{font:inherit;font-size:12px;padding:3px 6px;border-radius:6px;border:1px solid var(--line);margin-left:8px;background:#fff}
 ul{padding-left:18px;margin:12px 0 0}
+.pat{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:12px}
+.pat>div{border-radius:11px;padding:14px 16px;background:#f8f8f6;border:1px solid var(--line)}
+.pat>div.ok{background:var(--head);color:#f5f5f2;border-color:var(--head)} .pat>div.ok h3{color:var(--sky)}
+.pat h3{margin:0 0 6px} .pat li{font-size:13px;line-height:1.75;margin-bottom:4px}
+.next{margin-top:12px;padding:12px 16px;border-left:4px solid var(--skyd);background:var(--hit);border-radius:0 10px 10px 0;font-size:13.5px;line-height:1.75}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:14px;margin-top:12px}
+.card{border:1px solid var(--line);border-radius:12px;padding:16px 18px;background:#fff;display:flex;flex-direction:column;gap:8px}
+.card .top{display:flex;align-items:baseline;gap:10px} .card .big{font-size:30px;font-weight:800;letter-spacing:-1px;font-variant-numeric:tabular-nums}
+.card .hk{font-size:11px;font-weight:700;background:var(--head);color:var(--sky);padding:3px 8px;border-radius:10px}
+.card .t{font-size:15px;font-weight:700;line-height:1.5;word-break:keep-all} .card .t a{color:inherit;text-decoration:none}
+.card .m{font-size:12px;color:var(--sub)} .card ul{margin:2px 0 0;padding-left:16px} .card li{font-size:13px;line-height:1.7}
+.card .vs{font-size:12.5px;line-height:1.7;background:#f8f8f6;border-radius:8px;padding:8px 10px;color:#3d434b}
+.card .vs b,.card .ls b{color:var(--ink)} .card .ls{font-size:13px;line-height:1.7;border-top:1px dashed var(--line);padding-top:8px}
+.card.pend{background:#fafafa} .tg{display:inline-block;font-size:11px;padding:2px 7px;border-radius:9px;background:#eef0f2;color:#4a5058;margin:0 4px 4px 0}
 footer{max-width:1300px;margin:auto;padding:24px 32px 48px;color:var(--sub);font-size:12px;line-height:1.8}
-@media(max-width:900px){.kpi{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}header .in,.sec,footer{padding-left:16px;padding-right:16px}.box{padding:16px}.funnel div{grid-template-columns:70px 1fr 96px}}
+@media(max-width:900px){.pat{grid-template-columns:1fr}.cards{grid-template-columns:1fr}.kpi{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}header .in,.sec,footer{padding-left:16px;padding-right:16px}.box{padding:16px}.funnel div{grid-template-columns:70px 1fr 96px}}
 </style>
 </head>
 <body>
@@ -67,10 +81,11 @@ footer{max-width:1300px;margin:auto;padding:24px 32px 48px;color:var(--sub);font
  <div class="eyebrow">HOWZERO · WEEKLY BOARD</div>
  <h1>하우제로 <b>주간보드</b></h1>
  <p class="sub" id="hd">불러오는 중…</p>
- <a class="chip" href="#week">① 지난주 릴스 지표</a><a class="chip" href="#trend">② 주별 흐름 · 인포크 DM</a><a class="chip" href="#all">③ 전체 릴스 지수판</a>
+ <a class="chip" href="#week">① 지난주 릴스 지표</a><a class="chip" href="#why">② 왜 터졌나</a><a class="chip" href="#trend">③ 주별 흐름 · 인포크 DM</a><a class="chip" href="#all">④ 전체 릴스 지수판</a>
 </div></header>
 
 <section class="sec" id="week"></section>
+<section class="sec" id="why"></section>
 <section class="sec" id="trend"></section>
 <section class="sec" id="all"></section>
 <footer id="ft"></footer>
@@ -103,6 +118,7 @@ const drawWeek=k=>{
  const mx=Math.max(...rs.map(r=>r.views),MED,1);
  const bars=rs.map(r=>`<div class="col ${r.idx>=HIT?'hit':''}" data-tip="${esc((r.ep?'#'+r.ep+' ':'')+r.title)}"><b>${n(r.views)}</b><i style="height:${Math.max(3,Math.round(130*r.views/mx))}px"></i><span>${md(r.posted)}${wd(r.posted)} · ${r.idx}배</span></div>`).join('');
  const notes=[];
+ if(top&&top.idx>=HIT) notes.push(top.why?`#${top.ep||''} 왜 터졌나: ${top.why.why[0]} → ② 카드`:`#${top.ep||''}은 아직 해설 대기 — 아래 ② 자동 태그만 있음`);
  if(top) notes.push(`가장 잘 된 편: ${top.ep?'#'+top.ep+' ':''}「${top.title}」 조회 ${n(top.views)} · 지수 ${top.idx}배 · 댓글 ${n(top.comments)}${top.dm_sent?` · DM ${n(top.dm_sent)} → 클릭 ${n(top.dm_click)}`:''}`);
  const low=[...rs].sort((a,b)=>a.idx-b.idx)[0];
  if(low&&low!==top) notes.push(`가장 낮은 편: ${low.ep?'#'+low.ep+' ':''}「${low.title}」 조회 ${n(low.views)} · ${low.idx}배`);
@@ -113,18 +129,39 @@ const drawWeek=k=>{
  <p class="sub">조회 = 인스타 릴스 탭 표시값 · 지수 = 조회 ÷ 계정 릴스 조회 중앙값(${n(MED)}회, ${B.total}편) · 2배 이상 = 터짐 · DM = 인포크 자동 DM(그 편 자동화) 누적</p>
  <div class="kpi">${kpi.map(x=>`<div class="${x[3]?'on':''}"><span>${x[0]}</span><b>${x[1]}</b><em>${esc(x[2])}</em></div>`).join('')}</div>
  <div class="bars" style="grid-template-columns:repeat(${Math.max(rs.length,1)},1fr)">${bars||'<p class="sub">이 주에 올린 릴스가 없어요.</p>'}<div class="med" style="bottom:${10+18+Math.round(130*MED/mx)}px"><em>평소 ${n(MED)}</em></div></div>
- <div class="tw" style="margin-top:14px"><table><tr><th>회차 · 첫 문장</th><th>올린 날</th><th class="r">조회</th><th class="r">지수</th><th class="r">댓글</th><th class="r">댓글률</th><th class="r">DM 보냄</th><th class="r">자료 클릭</th><th class="r">클릭률</th></tr>
+ <div class="tw" style="margin-top:14px"><table><tr><th>회차 · 첫 문장</th><th>올린 날</th><th class="r">조회</th>${B.prev_day?`<th class="r">${md(B.prev_day)} 뒤 +</th>`:''}<th class="r">지수</th><th class="r">댓글</th><th class="r">댓글률</th><th class="r">DM 보냄</th><th class="r">자료 클릭</th><th class="r">클릭률</th></tr>
  ${rs.map(r=>`<tr class="${r.idx>=HIT?'hit':r.idx<0.5?'low':''}"><td><span class="ep">${r.ep?'#'+r.ep:''}</span><a href="${link(r)}" target="_blank" rel="noopener">${esc(r.title)}</a>${r.restricted?'<span class="tag">연령 제한?</span>':''}</td><td>${md(r.posted)} ${wd(r.posted)}</td>
-  <td class="r"><b>${n(r.views)}</b></td><td class="r">${r.idx}배</td><td class="r">${n(r.comments)}</td><td class="r">${r.crate}%</td><td class="r">${n(r.dm_sent)}</td><td class="r">${n(r.dm_click)}</td><td class="r">${r.dm_sent?pct(r.dm_click,r.dm_sent):'-'}</td></tr>`).join('')}</table></div>
+  <td class="r"><b>${n(r.views)}</b></td>${B.prev_day?`<td class="r">${r.gain==null?'새 편':'+'+n(r.gain)}</td>`:''}<td class="r">${r.idx}배</td><td class="r">${n(r.comments)}</td><td class="r">${r.crate}%</td><td class="r">${n(r.dm_sent)}</td><td class="r">${n(r.dm_click)}</td><td class="r">${r.dm_sent?pct(r.dm_click,r.dm_sent):'-'}</td></tr>`).join('')}</table></div>
  <ul>${notes.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`;
  document.getElementById('wkSel').onchange=e=>drawWeek(+e.target.value);
  tips(wbox);
 };
 
-/* ② 주별 흐름 + 인포크 */
+/* ② 왜 터졌나 */
+const yb=document.getElementById('why'), S=B.summary||{}, TL=B.tag_labels||{};
+const hits=[...R].filter(r=>r.idx>=HIT).sort((a,b)=>b.idx-a.idx);
+const mt=Math.max(...(B.tags||[]).map(t=>t.med),1);
+const card=r=>{const w=r.why; const tg=r.tags.map(k=>`<span class="tg">${esc((TL[k]||k).replace(/\(.*\)/,''))}</span>`).join('');
+ return `<div class="card ${w?'':'pend'}"><div class="top"><span class="big">${r.idx}배</span>${w?`<span class="hk">${esc(w.hook)}</span>`:'<span class="tg">해설 대기</span>'}</div>
+ <div class="t">${r.ep?`<span class="ep">#${r.ep}</span>`:''}<a href="${link(r)}" target="_blank" rel="noopener">${esc(r.title)}</a></div>
+ <div class="m">${md(r.posted)} · 조회 ${n(r.views)} · 댓글 ${n(r.comments)}(${r.crate}%)${r.dm_sent?` · DM ${n(r.dm_sent)}→클릭 ${n(r.dm_click)}(${pct(r.dm_click,r.dm_sent)})`:''}</div>
+ <div>${tg}</div>
+ ${w?`<ul>${w.why.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><div class="vs"><b>같은 틀, 안 터진 편</b> · ${esc(w.contrast)}</div><div class="ls"><b>다음 편에</b> · ${esc(w.lesson)}</div>`:'<p class="sub">새로 터진 편이에요. 해설은 Claude에게 "주간보드 해설 채워줘"라고 하면 채워요. 지금은 첫 문장 자동 태그만 있어요.</p>'}</div>`;};
+yb.innerHTML=`<div class="box"><h2>② 왜 터졌나 <span class="sub">지수 ${HIT}배 이상 ${hits.length}편 · 같은 틀인데 안 터진 편과 비교 · 해설 기준 ${esc(S.at||'-')}</span></h2>
+ <p class="sub">시청 유지율·저장·비팔로워 도달은 인스타 앱 인사이트에만 있어서, 해설은 첫 문장·주제·화면 숫자로 본 추정이에요.</p>
+ <div class="pat"><div class="ok"><h3>터진 편 공통점</h3><ul>${(S.hit||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
+  <div><h3>안 터진 패턴</h3><ul>${(S.miss||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div></div>
+ ${S.next?`<div class="next"><b>이번 주 제안</b> · ${esc(S.next)}</div>`:''}
+ <h3>첫 문장 특징별 지수 <span class="sub">매주 자동 · 첫 문장 단어로 붙인 태그 · ${R.length}편 표본이라 참고용(태그 목록은 지금 편들을 보고 만들어서 다음 편들로 검증 중)</span></h3>
+ <div class="tw"><table><tr><th>첫 문장 특징</th><th class="r">편수</th><th class="r">2배+</th><th>지수 중앙값(있을 때)</th><th class="r">없을 때</th><th>가장 잘 된 편</th></tr>
+ ${(B.tags||[]).map(t=>`<tr class="${t.med>=HIT?'hit':t.med<0.8?'low':''}"><td>${esc(t.label)}</td><td class="r">${t.n}</td><td class="r">${t.hits}</td>
+  <td><div class="ix" style="justify-content:flex-start"><i class="${t.med>=HIT?'h':''}" style="width:${Math.max(2,Math.round(120*Math.log1p(t.med)/Math.log1p(mt)))}px"></i><b>${t.med}배</b></div></td><td class="r">${t.med_off??'-'}배</td><td>${esc(t.best)}</td></tr>`).join('')}</table></div>
+ <h3>터진 편 ${hits.length}개</h3><div class="cards">${hits.map(card).join('')}</div></div>`;
+
+/* ③ 주별 흐름 + 인포크 */
 const tbox=document.getElementById('trend'), I=B.inpock;
 const mw=Math.max(...W.map(w=>w.views),1);
-tbox.innerHTML=`<div class="grid2"><div class="box"><h2>② 주별 흐름 <span class="sub">최근 ${W.length}주 · 게시한 주 기준</span></h2>
+tbox.innerHTML=`<div class="grid2"><div class="box"><h2>③ 주별 흐름 <span class="sub">최근 ${W.length}주 · 게시한 주 기준</span></h2>
  <div class="tw"><table><tr><th>주</th><th class="r">편수</th><th>총 조회</th><th class="r">지수 중앙값</th><th class="r">터진 편</th><th class="r">댓글</th></tr>
  ${W.map((w,i)=>`<tr class="${i==0?'hit':''}"><td>${esc(w.label)}</td><td class="r">${w.n}</td><td><div class="ix" style="justify-content:flex-start"><i class="${i==0?'h':''}" style="width:${Math.max(2,Math.round(110*w.views/mw))}px"></i><span>${n(w.views)}</span></div></td><td class="r">${w.med_idx??'-'}${w.med_idx!=null?'배':''}</td><td class="r">${w.hits}</td><td class="r">${n(w.comments)}</td></tr>`).join('')}</table></div>
  <p class="sub">조회는 게시 뒤 계속 늘어서, 오래된 주일수록 숫자가 커요. 같은 기준으로는 '지수 중앙값'을 비교하세요.</p></div>
@@ -150,7 +187,7 @@ let sortK='posted', sortD=-1;
 const drawAll=()=>{
  const rs=[...R].sort((a,b)=>(a[sortK]>b[sortK]?1:a[sortK]<b[sortK]?-1:0)*sortD);
  const mi=Math.max(...R.map(r=>r.idx));
- abox.innerHTML=`<div class="box"><h2>③ 전체 릴스 지수판 <span class="sub">${R.length}편 · ${md(R[R.length-1].posted)}~${md(R[0].posted)} · 머리글을 누르면 정렬</span></h2>
+ abox.innerHTML=`<div class="box"><h2>④ 전체 릴스 지수판 <span class="sub">${R.length}편 · ${md(R[R.length-1].posted)}~${md(R[0].posted)} · 머리글을 누르면 정렬</span></h2>
  <div class="dots">${ticks.map(v=>`<div class="gl" style="top:${Y(v)}%"><span>${v>=1000?v/1000+'천':v}</span></div>`).join('').replace(/10천/g,'1만').replace(/30천/g,'3만').replace(/100천/g,'10만')}
   <div class="gl m" style="top:${Y(MED)}%"><span>평소</span></div>
   ${R.map(r=>`<div class="d ${r.idx>=HIT?'h':''} ${r.posted>=w0.start&&r.posted<=w0.end?'w':''}" style="left:calc(44px + (100% - 54px)*${X(r.posted)/100});top:${Y(r.views)}%" data-tip="${esc(`${md(r.posted)} ${r.ep?'#'+r.ep:''} ${r.title} · ${n(r.views)}회 · ${r.idx}배`)}"></div>`).join('')}
