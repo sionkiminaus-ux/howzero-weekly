@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>하우제로 주간보드</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{--bg:#f5f5f2;--card:#fff;--ink:#16191e;--sub:#6b717a;--line:#e3e4e0;--head:#16191e;--sky:#a3eeff;--skyd:#1f8fa8;--hit:#e7fbff;--warn:#b4472f;--bar:#cfd3d8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Pretendard,-apple-system,"Apple SD Gothic Neo",sans-serif;-webkit-font-smoothing:antialiased}
+header{background:var(--head);color:#f5f5f2}
+header .in,.sec{max-width:1300px;margin:auto;padding:28px 32px}
+.sec{padding-bottom:0}
+.eyebrow{font-size:11px;letter-spacing:3px;color:var(--sky)}
+h1{font-size:30px;letter-spacing:-1px;margin:10px 0 6px;font-weight:800} h1 b{color:var(--sky)}
+h2{font-size:19px;margin:0 0 6px;letter-spacing:-.4px} h3{font-size:14px;margin:18px 0 8px}
+p,li{font-size:13px;line-height:1.8} .sub{color:var(--sub);font-size:12px;font-weight:400}
+header .sub{color:#aab1ba}
+.chip{display:inline-block;font-size:12px;padding:5px 11px;border-radius:20px;background:#262b33;color:#e8ecef;margin:8px 6px 0 0;text-decoration:none}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 22px}
+.kpi{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:14px 0}
+.kpi div{background:#f8f8f6;border:1px solid var(--line);border-radius:11px;padding:12px 14px}
+.kpi div.on{background:var(--head);border-color:var(--head);color:#f5f5f2} .kpi div.on b{color:var(--sky)} .kpi div.on span,.kpi div.on em{color:#aab1ba}
+.kpi span{display:block;font-size:12px;color:var(--sub)} .kpi b{display:block;font-size:26px;margin:4px 0;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
+.kpi em{font-style:normal;font-size:11px;color:var(--sub)}
+.bars{position:relative;display:grid;gap:10px;align-items:end;height:190px;background:#f8f8f6;border-radius:11px;padding:28px 14px 10px}
+.bars .col{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0;font-size:11px}
+.bars .col i{display:block;width:62%;max-width:70px;background:var(--bar);border-radius:5px 5px 0 0}
+.bars .col.hit i{background:var(--ink)} .bars .col b{font-size:12px;margin-bottom:3px;font-variant-numeric:tabular-nums}
+.bars .col span{color:var(--sub);margin-top:5px;white-space:nowrap}
+.bars .med{position:absolute;left:10px;right:10px;border-top:1.5px dashed var(--skyd);pointer-events:none}
+.bars .med em{position:absolute;right:0;top:-17px;font-size:10.5px;font-style:normal;color:var(--skyd);background:#f8f8f6;padding:0 4px}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td,th{text-align:left;padding:9px 10px;border-top:1px solid var(--line);vertical-align:middle}
+th{background:var(--head);color:#f5f5f2;font-size:12px;font-weight:600;white-space:nowrap;position:sticky;top:0}
+th[data-k]{cursor:pointer} th[data-k]:hover{color:var(--sky)}
+td.r,th.r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+tr.hit{background:var(--hit)} tr.low td{color:#80868e}
+td a{color:inherit;text-decoration:none;border-bottom:1px dotted #9aa0a8} td a:hover{color:var(--skyd)}
+.ep{display:inline-block;min-width:34px;font-size:11px;font-weight:700;color:var(--sub)}
+.ix{display:flex;align-items:center;gap:6px;justify-content:flex-end}
+.ix i{display:block;height:6px;border-radius:3px;background:var(--bar)} .ix i.h{background:var(--ink)}
+.tag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:10px;background:#fde8e2;color:var(--warn);margin-left:4px}
+.tag.pin{background:#eef0f2;color:var(--sub)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.funnel div{display:grid;grid-template-columns:90px 1fr 120px;align-items:center;gap:10px;margin:8px 0;font-size:13px}
+.funnel i{display:block;height:22px;border-radius:5px;background:var(--ink)} .funnel i.l{background:var(--skyd)} .funnel i.m{background:#5b636e}
+.funnel b{text-align:right;font-variant-numeric:tabular-nums}
+.dots{position:relative;height:230px;background:#f8f8f6;border-radius:11px;margin-top:6px}
+.dots .d{position:absolute;width:11px;height:11px;margin:-5.5px;border-radius:50%;background:var(--bar);border:1.5px solid #fff}
+.dots .d.h{background:var(--ink)} .dots .d.w{box-shadow:0 0 0 3px var(--sky)}
+.dots .gl{position:absolute;left:44px;right:10px;border-top:1px solid var(--line);font-size:10px;color:var(--sub)}
+.dots .gl span{position:absolute;left:-42px;top:-7px;width:38px;text-align:right}
+.dots .gl.m{border-top:1.5px dashed var(--skyd)} .dots .gl.m span{color:var(--skyd)}
+.dots .xl{position:absolute;bottom:4px;font-size:10px;color:var(--sub);transform:translateX(-50%)}
+#tip{position:fixed;pointer-events:none;background:var(--head);color:#f5f5f2;font-size:12px;padding:7px 10px;border-radius:8px;max-width:280px;line-height:1.5;display:none;z-index:9}
+select{font:inherit;font-size:12px;padding:3px 6px;border-radius:6px;border:1px solid var(--line);margin-left:8px;background:#fff}
+ul{padding-left:18px;margin:12px 0 0}
+footer{max-width:1300px;margin:auto;padding:24px 32px 48px;color:var(--sub);font-size:12px;line-height:1.8}
+@media(max-width:900px){.kpi{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}header .in,.sec,footer{padding-left:16px;padding-right:16px}.box{padding:16px}.funnel div{grid-template-columns:70px 1fr 96px}}
+</style>
+</head>
+<body>
+<header><div class="in">
+ <div class="eyebrow">HOWZERO · WEEKLY BOARD</div>
+ <h1>하우제로 <b>주간보드</b></h1>
+ <p class="sub" id="hd">불러오는 중…</p>
+ <a class="chip" href="#week">① 지난주 릴스 지표</a><a class="chip" href="#trend">② 주별 흐름 · 인포크 DM</a><a class="chip" href="#all">③ 전체 릴스 지수판</a>
+</div></header>
+
+<section class="sec" id="week"></section>
+<section class="sec" id="trend"></section>
+<section class="sec" id="all"></section>
+<footer id="ft"></footer>
+<div id="tip"></div>
+
+<script>
+(async()=>{
+let B; try{ B=await (await fetch('board.json?'+Date.now())).json(); }catch(e){ document.getElementById('hd').textContent='board.json을 못 읽었어요.'; return; }
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const n=v=>v==null?'-':Number(v).toLocaleString();
+const md=s=>s.slice(5).replace('-','/');
+const wd=s=>'일월화수목금토'[new Date(s+'T00:00:00+09:00').getDay()];
+const pct=(a,b)=>b?Math.round(a/b*100)+'%':'-';
+const R=B.reels, MED=B.median, HIT=2;
+const link=r=>`https://www.instagram.com/reel/${r.code}/`;
+const d0=new Date(B.day+'T00:00:00+09:00'), mon=new Date(d0); mon.setDate(d0.getDate()-((d0.getDay()+6)%7));
+const sun=new Date(mon); sun.setDate(mon.getDate()+6);
+const f=d=>`${d.getMonth()+1}/${String(d.getDate()).padStart(2,'0')}`;
+document.getElementById('hd').innerHTML=`@howzero__ 인스타 릴스 · 기준 ${esc(B.day)} · 이번 주 ${f(mon)}(월)~${f(sun)}(일) · 팔로워 ${n(B.followers)} · 릴스 ${B.total}편`;
+
+/* ① 지난주 */
+const W=B.weeks, wbox=document.getElementById('week');
+const drawWeek=k=>{
+ const w=W[k], rs=R.filter(r=>r.posted>=w.start&&r.posted<=w.end).sort((a,b)=>a.posted<b.posted?-1:1);
+ const ds=rs.reduce((s,r)=>s+(r.dm_sent||0),0), dc=rs.reduce((s,r)=>s+(r.dm_click||0),0);
+ const top=[...rs].sort((a,b)=>b.idx-a.idx)[0];
+ const kpi=[['새로 올린 릴스',w.n+'편',w.label],['지난주 편 총 조회',n(w.views),'게시 편 기준 · 지금까지'],
+  ['지수 중앙값',w.med_idx==null?'-':w.med_idx+'배',`계정 평소 ${n(MED)}회 = 1배`,1],['터진 편 (2배+)',w.hits+'편',top?`1위 ${top.ep?'#'+top.ep:''} ${top.idx}배`:'-'],
+  ['자동 DM → 자료 클릭',n(dc),`DM ${n(ds)}건 · 클릭률 ${pct(dc,ds)}`]];
+ const mx=Math.max(...rs.map(r=>r.views),MED,1);
+ const bars=rs.map(r=>`<div class="col ${r.idx>=HIT?'hit':''}" data-tip="${esc((r.ep?'#'+r.ep+' ':'')+r.title)}"><b>${n(r.views)}</b><i style="height:${Math.max(3,Math.round(130*r.views/mx))}px"></i><span>${md(r.posted)}${wd(r.posted)} · ${r.idx}배</span></div>`).join('');
+ const notes=[];
+ if(top) notes.push(`가장 잘 된 편: ${top.ep?'#'+top.ep+' ':''}「${top.title}」 조회 ${n(top.views)} · 지수 ${top.idx}배 · 댓글 ${n(top.comments)}${top.dm_sent?` · DM ${n(top.dm_sent)} → 클릭 ${n(top.dm_click)}`:''}`);
+ const low=[...rs].sort((a,b)=>a.idx-b.idx)[0];
+ if(low&&low!==top) notes.push(`가장 낮은 편: ${low.ep?'#'+low.ep+' ':''}「${low.title}」 조회 ${n(low.views)} · ${low.idx}배`);
+ notes.push(`지난주 ${w.n}편 중 평소(1배) 넘은 편 ${rs.filter(r=>r.idx>=1).length}편, 2배 넘은 편 ${w.hits}편 · 댓글 합계 ${n(w.comments)}`);
+ rs.filter(r=>r.restricted).forEach(r=>notes.push(`[확인 필요] ${r.ep?'#'+r.ep+' ':''}「${r.title}」(${md(r.posted)})이 외부 조회 도구에 '연령 제한 게시물'로 잡혀 공개 조회가 막혀 있어요. 인스타 앱 게시물 설정 확인 필요`));
+ wbox.innerHTML=`<div class="box"><h2>① 지난주 릴스 지표 <span class="sub">(${esc(w.label)} 게시)</span>
+  <select id="wkSel">${W.map((x,i)=>`<option value="${i}" ${i==k?'selected':''}>${esc(x.label)} · ${x.n}편</option>`).join('')}</select></h2>
+ <p class="sub">조회 = 인스타 릴스 탭 표시값 · 지수 = 조회 ÷ 계정 릴스 조회 중앙값(${n(MED)}회, ${B.total}편) · 2배 이상 = 터짐 · DM = 인포크 자동 DM(그 편 자동화) 누적</p>
+ <div class="kpi">${kpi.map(x=>`<div class="${x[3]?'on':''}"><span>${x[0]}</span><b>${x[1]}</b><em>${esc(x[2])}</em></div>`).join('')}</div>
+ <div class="bars" style="grid-template-columns:repeat(${Math.max(rs.length,1)},1fr)">${bars||'<p class="sub">이 주에 올린 릴스가 없어요.</p>'}<div class="med" style="bottom:${10+18+Math.round(130*MED/mx)}px"><em>평소 ${n(MED)}</em></div></div>
+ <div class="tw" style="margin-top:14px"><table><tr><th>회차 · 첫 문장</th><th>올린 날</th><th class="r">조회</th><th class="r">지수</th><th class="r">댓글</th><th class="r">댓글률</th><th class="r">DM 보냄</th><th class="r">자료 클릭</th><th class="r">클릭률</th></tr>
+ ${rs.map(r=>`<tr class="${r.idx>=HIT?'hit':r.idx<0.5?'low':''}"><td><span class="ep">${r.ep?'#'+r.ep:''}</span><a href="${link(r)}" target="_blank" rel="noopener">${esc(r.title)}</a>${r.restricted?'<span class="tag">연령 제한?</span>':''}</td><td>${md(r.posted)} ${wd(r.posted)}</td>
+  <td class="r"><b>${n(r.views)}</b></td><td class="r">${r.idx}배</td><td class="r">${n(r.comments)}</td><td class="r">${r.crate}%</td><td class="r">${n(r.dm_sent)}</td><td class="r">${n(r.dm_click)}</td><td class="r">${r.dm_sent?pct(r.dm_click,r.dm_sent):'-'}</td></tr>`).join('')}</table></div>
+ <ul>${notes.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`;
+ document.getElementById('wkSel').onchange=e=>drawWeek(+e.target.value);
+ tips(wbox);
+};
+
+/* ② 주별 흐름 + 인포크 */
+const tbox=document.getElementById('trend'), I=B.inpock;
+const mw=Math.max(...W.map(w=>w.views),1);
+tbox.innerHTML=`<div class="grid2"><div class="box"><h2>② 주별 흐름 <span class="sub">최근 ${W.length}주 · 게시한 주 기준</span></h2>
+ <div class="tw"><table><tr><th>주</th><th class="r">편수</th><th>총 조회</th><th class="r">지수 중앙값</th><th class="r">터진 편</th><th class="r">댓글</th></tr>
+ ${W.map((w,i)=>`<tr class="${i==0?'hit':''}"><td>${esc(w.label)}</td><td class="r">${w.n}</td><td><div class="ix" style="justify-content:flex-start"><i class="${i==0?'h':''}" style="width:${Math.max(2,Math.round(110*w.views/mw))}px"></i><span>${n(w.views)}</span></div></td><td class="r">${w.med_idx??'-'}${w.med_idx!=null?'배':''}</td><td class="r">${w.hits}</td><td class="r">${n(w.comments)}</td></tr>`).join('')}</table></div>
+ <p class="sub">조회는 게시 뒤 계속 늘어서, 오래된 주일수록 숫자가 커요. 같은 기준으로는 '지수 중앙값'을 비교하세요.</p></div>
+ <div class="box"><h2>인포크 자동 DM 누적 <span class="sub">howzero 매니저 · ${esc(B.day)} 기준</span></h2>
+ <div class="funnel">
+  <div><span>보낸 DM</span><i style="width:100%"></i><b>${n(I.sent)}</b></div>
+  <div><span>읽음</span><i class="m" style="width:${Math.round(100*I.read/I.sent)}%"></i><b>${n(I.read)} · ${pct(I.read,I.sent)}</b></div>
+  <div><span>자료 클릭</span><i class="l" style="width:${Math.round(100*I.click/I.sent)}%"></i><b>${n(I.click)} · ${pct(I.click,I.sent)}</b></div>
+ </div>
+ <p class="sub">최근 7일 보낸 DM ${n(I.week_sent)}건 · 자동화 ${I.autos}개 실행 중 · 클릭 = DM 속 정리본(howzero.ai/g/N) 링크를 누른 수</p>
+ <h3>DM을 많이 보낸 편</h3>
+ <table><tr><th>편</th><th class="r">DM</th><th class="r">클릭</th><th class="r">클릭률</th></tr>
+ ${[...R].filter(r=>r.dm_sent).sort((a,b)=>b.dm_sent-a.dm_sent).slice(0,6).map(r=>`<tr><td><span class="ep">${r.ep?'#'+r.ep:''}</span>${esc(r.title.slice(0,26))}${r.title.length>26?'…':''}</td><td class="r">${n(r.dm_sent)}</td><td class="r">${n(r.dm_click)}</td><td class="r">${pct(r.dm_click,r.dm_sent)}</td></tr>`).join('')}</table></div></div>`;
+
+/* ③ 전체 */
+const abox=document.getElementById('all');
+const lo=Math.log10(Math.min(...R.map(r=>r.views))*0.8), hi=Math.log10(Math.max(...R.map(r=>r.views))*1.15);
+const t0=new Date(R[R.length-1].posted).getTime(), t1=new Date(R[0].posted).getTime();
+const X=s=>((new Date(s).getTime()-t0)/Math.max(t1-t0,1))*92+5, Y=v=>(1-(Math.log10(v)-lo)/(hi-lo))*86+4;
+const ticks=[1000,3000,10000,30000,100000].filter(v=>Math.log10(v)>lo&&Math.log10(v)<hi&&Math.abs(Math.log10(v/MED))>0.12);
+const w0=W[0];
+let sortK='posted', sortD=-1;
+const drawAll=()=>{
+ const rs=[...R].sort((a,b)=>(a[sortK]>b[sortK]?1:a[sortK]<b[sortK]?-1:0)*sortD);
+ const mi=Math.max(...R.map(r=>r.idx));
+ abox.innerHTML=`<div class="box"><h2>③ 전체 릴스 지수판 <span class="sub">${R.length}편 · ${md(R[R.length-1].posted)}~${md(R[0].posted)} · 머리글을 누르면 정렬</span></h2>
+ <div class="dots">${ticks.map(v=>`<div class="gl" style="top:${Y(v)}%"><span>${v>=1000?v/1000+'천':v}</span></div>`).join('').replace(/10천/g,'1만').replace(/30천/g,'3만').replace(/100천/g,'10만')}
+  <div class="gl m" style="top:${Y(MED)}%"><span>평소</span></div>
+  ${R.map(r=>`<div class="d ${r.idx>=HIT?'h':''} ${r.posted>=w0.start&&r.posted<=w0.end?'w':''}" style="left:calc(44px + (100% - 54px)*${X(r.posted)/100});top:${Y(r.views)}%" data-tip="${esc(`${md(r.posted)} ${r.ep?'#'+r.ep:''} ${r.title} · ${n(r.views)}회 · ${r.idx}배`)}"></div>`).join('')}
+  ${[R[R.length-1],R[Math.floor(R.length/2)],R[0]].map(r=>`<div class="xl" style="left:calc(44px + (100% - 54px)*${X(r.posted)/100})">${md(r.posted)}</div>`).join('')}
+ </div>
+ <p class="sub">점 하나 = 릴스 한 편 · 세로는 조회(로그 눈금) · 검은 점 = 지수 2배 이상 · 하늘 테두리 = 지난주 편</p>
+ <div class="tw" style="max-height:560px;overflow-y:auto;margin-top:10px"><table><tr><th data-k="title">회차 · 첫 문장</th><th data-k="posted">올린 날</th><th class="r" data-k="views">조회</th><th class="r" data-k="idx">지수</th><th class="r" data-k="comments">댓글</th><th class="r" data-k="crate">댓글률</th><th class="r" data-k="dm_sent">DM</th><th class="r" data-k="dm_click">클릭</th></tr>
+ ${rs.map(r=>`<tr class="${r.idx>=HIT?'hit':r.idx<0.5?'low':''}"><td><span class="ep">${r.ep?'#'+r.ep:''}</span><a href="${link(r)}" target="_blank" rel="noopener">${esc(r.title)}</a>${r.pinned?'<span class="tag pin">고정</span>':''}${r.restricted?'<span class="tag">연령 제한?</span>':''}</td>
+  <td>${md(r.posted)} ${wd(r.posted)}</td><td class="r">${n(r.views)}</td><td class="r"><div class="ix"><i class="${r.idx>=HIT?'h':''}" style="width:${Math.max(2,Math.round(60*Math.min(r.idx,mi)/mi))}px"></i>${r.idx}</div></td>
+  <td class="r">${n(r.comments)}</td><td class="r">${r.crate}%</td><td class="r">${n(r.dm_sent)}</td><td class="r">${n(r.dm_click)}</td></tr>`).join('')}</table></div></div>`;
+ abox.querySelectorAll('th[data-k]').forEach(th=>th.onclick=()=>{const k=th.dataset.k; sortD=k===sortK?-sortD:-1; sortK=k; drawAll();});
+ tips(abox);
+};
+
+const tip=document.getElementById('tip');
+function tips(root){ root.querySelectorAll('[data-tip]').forEach(el=>{
+ el.onmouseenter=e=>{tip.textContent=el.dataset.tip; tip.style.display='block';};
+ el.onmousemove=e=>{tip.style.left=Math.min(e.clientX+12,innerWidth-290)+'px'; tip.style.top=(e.clientY+14)+'px';};
+ el.onmouseleave=()=>tip.style.display='none'; }); }
+
+drawWeek(0); drawAll();
+document.getElementById('ft').innerHTML=`데이터: 조회·댓글·게시일 = 인스타 @howzero__ 릴스 탭(Aside u1, hypeduck 표시값) · 첫 문장 = 오픈퍼널 get_post · 회차 번호 = 하우제로 레포 NN_caption.txt 매칭 · DM = 인포크 매니저(howzero) 자동화별 전송·클릭.<br>좋아요는 계정이 숨겨 둬서 없음. 비팔로워 도달·시청 유지율은 인스타 앱 인사이트에만 있어 이 보드엔 없음. 판정은 게시 48시간 뒤 숫자로.`;
+})();
+</script>
+</body>
+</html>
