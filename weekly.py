@@ -28,9 +28,10 @@ console.log('RESULT:'+Buffer.from(JSON.stringify({loaded, grid:got, followers:fo
 INPOCK_JS = r"""
 const want='howzero';
 const tl=(await listBrowserTabs()).filter(t=>/link\.inpock\.co\.kr\/admin/.test(t.url));
-if (tl.length) await attachBrowserTab(tl[0].targetId); else await openTab('https://link.inpock.co.kr/admin/manager');
+let att=false; if (tl.length) { try { await attachBrowserTab(tl[0].targetId); att=true; } catch(e) {} }
+if (!att) await openTab('https://link.inpock.co.kr/admin/manager');
 const acctOf=async()=>((await page.locator('body').innerText()).match(/(\S+)\s+매니저 플랜/)||[])[1];
-const sw=async(name)=>{ await page.goto('https://link.inpock.co.kr/admin/menu'); await page.locator('main button').first().click(); await page.getByText(name,{exact:true}).last().click(); await page.waitForTimeout(2500); };
+const sw=async(name)=>{ await page.goto('https://link.inpock.co.kr/admin/menu'); await page.locator('main button').first().click(); const ab=page.getByRole('button',{name,exact:true}).last(); await ab.waitFor({timeout:10000}); await ab.click(); await page.waitForTimeout(2500); };
 await page.goto('https://link.inpock.co.kr/admin/manager'); await page.locator('article').first().waitFor({timeout:20000}).catch(()=>{});
 const before=await acctOf();
 if (before!==want) { await sw(want); await page.goto('https://link.inpock.co.kr/admin/manager'); await page.locator('article').first().waitFor({timeout:20000}); }
