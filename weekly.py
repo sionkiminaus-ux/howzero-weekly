@@ -11,8 +11,7 @@ ROOT = Path(__file__).parent
 KST = dt.timezone(dt.timedelta(hours=9))
 
 GRID_JS = r"""
-const tl=(await listBrowserTabs()).filter(t=>/instagram\.com/.test(t.url));
-if (tl.length) await attachBrowserTab(tl[0].targetId); else await openTab('https://www.instagram.com/howzero__/reels/');
+await openTab('https://www.instagram.com/howzero__/reels/');
 await page.goto('https://www.instagram.com/howzero__/reels/'); await page.waitForTimeout(4000);
 const btn=page.getByRole('button',{name:/불러오기/}).first();
 if (await btn.count()) { await btn.click(); }
@@ -27,11 +26,9 @@ console.log('RESULT:'+Buffer.from(JSON.stringify({loaded, grid:got, followers:fo
 
 INPOCK_JS = r"""
 const want='howzero';
-const tl=(await listBrowserTabs()).filter(t=>/link\.inpock\.co\.kr\/admin/.test(t.url));
-let att=false; if (tl.length) { try { await attachBrowserTab(tl[0].targetId); att=true; } catch(e) {} }
-if (!att) await openTab('https://link.inpock.co.kr/admin/manager');
+await openTab('https://link.inpock.co.kr/admin/manager');
 const acctOf=async()=>((await page.locator('body').innerText()).match(/(\S+)\s+매니저 플랜/)||[])[1];
-const sw=async(name)=>{ await page.goto('https://link.inpock.co.kr/admin/menu'); await page.locator('main button').first().click(); const ab=page.getByRole('button',{name,exact:true}).last(); await ab.waitFor({timeout:10000}); await ab.click(); await page.waitForTimeout(2500); };
+const sw=async(name)=>{ await openTab('https://link.inpock.co.kr/admin/menu'); for (let i=0;;i++) { try { await page.locator('main button').first().click(); break; } catch(e) { if (i>=4) throw e; await new Promise(r=>setTimeout(r,1500)); } } const ab=page.getByRole('button',{name,exact:true}).last(); await ab.waitFor({timeout:10000}); await ab.click(); await page.waitForTimeout(2500); };
 await page.goto('https://link.inpock.co.kr/admin/manager'); await page.locator('article').first().waitFor({timeout:20000}).catch(()=>{});
 const before=await acctOf();
 if (before!==want) { await sw(want); await page.goto('https://link.inpock.co.kr/admin/manager'); await page.locator('article').first().waitFor({timeout:20000}); }
