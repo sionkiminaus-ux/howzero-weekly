@@ -95,9 +95,11 @@ for k in range(6):  # 최근 6주 게시 기준 묶음
     weeks.append(dict(start=s.isoformat(), end=e.isoformat(), label=f"{s:%m/%d}~{e:%m/%d}", n=len(rs),
                       views=sum(r["views"] for r in rs), med_idx=round(statistics.median(r["idx"] for r in rs), 2) if rs else None,
                       hits=sum(r["idx"] >= 2 for r in rs), comments=sum(r["comments"] for r in rs)))
-mm = re.search(r"보낸 DM\s*([\d,]+)[\s\S]*?읽음\s*([\d,]+)[\s\S]*?클릭\s*([\d,]+)[\s\S]*?주간\s*([\d,]+)", ip["main"])
+mm = re.search(r"보낸 DM\s*([\d.,]+만?)[\s\S]*?읽음\s*([\d.,]+만?)[\s\S]*?클릭\s*([\d.,]+만?)[\s\S]*?주간\s*([\d.,]+만?)", ip["main"])
+kn = lambda t: round(float(t[:-1].replace(",", "")) * 10000) if t.endswith("만") else num(t)  # 인포크는 1만 넘으면 '1.9만'으로 줄여 보여 준다
+assert kn("1.9만") == 19000 and kn("6,504") == 6504
 board = dict(day=day, median=med, total=len(reels), followers=json.load(open(f"data/account_{day}.json"))["followers"] if os.path.exists(f"data/account_{day}.json") else None,
-             inpock=dict(sent=num(mm.group(1)), read=num(mm.group(2)), click=num(mm.group(3)), week_sent=num(mm.group(4)), autos=len(ip["arts"])),
+             inpock=dict(sent=kn(mm.group(1)), read=kn(mm.group(2)), click=kn(mm.group(3)), week_sent=kn(mm.group(4)), approx=[k for k, g in zip(("sent", "read", "click", "week_sent"), mm.groups()) if g.endswith("만")], autos=len(ip["arts"])),
              weeks=weeks, reels=reels, prev_day=prev_day, tags=tagstats, tag_labels={k: l for k, l, _ in TAGS}, summary=why.get("_summary"))
 # 셀프체크
 assert len(reels) == len(grid) and all(r["views"] > 0 for r in reels), "조회 파싱 실패"
